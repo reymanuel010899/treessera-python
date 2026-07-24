@@ -4,33 +4,59 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agenttrust"
-version = "0.1.0"
+dynamic = ["version"]
 description = "SDK for building and consuming Verified, transactable A2A agents on the AgentTrust protocol."
 readme = "README.md"
 requires-python = ">=3.8"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "AgentTrust" }]
-keywords = ["a2a", "agents", "trust", "reputation", "ed25519", "agent-to-agent"]
+keywords = ["a2a", "agents", "agent-to-agent", "trust", "reputation", "ed25519", "marketplace"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Security :: Cryptography",
+    "Typing :: Typed",
 ]
 dependencies = [
     "pynacl>=1.5.0",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=7.0"]
+dev = ["pytest>=7.0", "build>=1.0", "twine>=5.0"]
 
 [project.urls]
-Homepage = "https://agenttrust.example"
-Source = "https://agenttrust.example"
+Homepage = "https://github.com/agenttrust/agenttrust-python"
+Repository = "https://github.com/agenttrust/agenttrust-python"
+Changelog = "https://github.com/agenttrust/agenttrust-python/blob/main/CHANGELOG.md"
+Issues = "https://github.com/agenttrust/agenttrust-python/issues"
+
+[tool.hatch.version]
+path = "agenttrust/config.py"
+pattern = 'SDK_VERSION = "(?P<version>[^"]+)"'
 
 [tool.hatch.build.targets.wheel]
 packages = ["agenttrust"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/agenttrust",
+    "/examples",
+    "/tests",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE",
+    "/NOTICE",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
