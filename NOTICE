@@ -1,0 +1,10 @@
+Tessera SDK
+Copyright 2026 Tessera
+
+This product includes software developed at Tessera.
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+This software depends on PyNaCl (https://github.com/pyca/pynacl), a Python
+binding to the libsodium cryptography library, distributed under the Apache
+License 2.0.
