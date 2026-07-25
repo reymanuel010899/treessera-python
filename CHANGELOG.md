@@ -6,6 +6,13 @@ follows [Semantic Versioning](https://semver.org/) and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-07-24
+
+### Fixed
+- Project URLs (Homepage/Repository/Changelog/Issues) now point at the real
+  repository, `github.com/reymanuel010899/treessera-python`, so the links on
+  the PyPI page resolve. No code changes.
+
 ## [0.1.0] - 2026-07-24
 
 Initial release.
@@ -29,5 +36,6 @@ Initial release.
 - Runnable examples (`examples/terraform_agent.py`, `examples/requester.py`)
   and a full test suite (40 tests, incl. an end-to-end run over real HTTP).
 
-[Unreleased]: https://github.com/reymanuel010899/treessera-python/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/reymanuel010899/treessera-python/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/reymanuel010899/treessera-python/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/reymanuel010899/treessera-python/releases/tag/v0.1.0

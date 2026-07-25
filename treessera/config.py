@@ -19,7 +19,7 @@ TRUST_EXTENSION_URI = os.environ.get(
 A2A_PROTOCOL_VERSION = "0.3.0"
 
 #: This SDK's version.
-SDK_VERSION = "0.1.0"
+SDK_VERSION = "0.1.1"
 
 #: Prefix for Tessera principal identifiers.
 PRINCIPAL_PREFIX = "atp:principal:"
