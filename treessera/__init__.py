@@ -6,7 +6,7 @@ Two entry points cover almost everything:
   function; it mints a persistent signed identity, publishes a card, negotiates,
   proves itself under challenge, and self-registers::
 
-      from tessera import Agent
+      from treessera import Agent
 
       agent = Agent(name="Terraform Bot", description="Generates Terraform",
                     capability="terraform.generate", list_price=45, min_price=30,
@@ -21,7 +21,7 @@ Two entry points cover almost everything:
 * :class:`Client` — the requester. Discover, cryptographically verify, negotiate,
   and delegate — peer to peer, never through the registry::
 
-      from tessera import Client
+      from treessera import Client
 
       client = Client(registry_url="https://registry.example")
       agent = client.discover("terraform.generate")[0]
@@ -31,24 +31,24 @@ Everything below the two facades (Identity, Pricing, Evidence, the protocol
 constants) is exported too, for advanced or clean-room use.
 """
 
-from tessera.card import build_card
-from tessera.client import Client, ClientError, RemoteAgent
-from tessera.config import (
+from treessera.card import build_card
+from treessera.client import Client, ClientError, RemoteAgent
+from treessera.config import (
     A2A_PROTOCOL_VERSION,
     PRINCIPAL_PREFIX,
     SDK_VERSION,
     TRUST_EXTENSION_URI,
     WELL_KNOWN_CARD_PATH,
 )
-from tessera.evidence import Evidence, sha256_hex
-from tessera.identity import (
+from treessera.evidence import Evidence, sha256_hex
+from treessera.identity import (
     Identity,
     derive_principal_id,
     principal_matches_pubkey,
     verify_signature,
 )
-from tessera.negotiation import Pricing
-from tessera.protocol import (
+from treessera.negotiation import Pricing
+from treessera.protocol import (
     A2A_METHOD,
     ProtocolError,
     TASK_ACCEPT,
@@ -59,8 +59,8 @@ from tessera.protocol import (
     TRUST_CHALLENGE,
     TRUST_PROOF,
 )
-from tessera.provider import Agent, Task
-from tessera.server import AgentServer
+from treessera.provider import Agent, Task
+from treessera.server import AgentServer
 
 __version__ = SDK_VERSION
 

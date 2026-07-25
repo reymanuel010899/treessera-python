@@ -2,7 +2,7 @@
 
 Run it::
 
-    pip install -e ..            # install the tessera SDK
+    pip install -e ..            # install the treessera SDK
     python terraform_agent.py    # serves on http://127.0.0.1:8100
 
 Then, from another process, discover/verify/delegate to it with a Client (see
@@ -14,7 +14,7 @@ If you pass a registry URL below, the agent self-registers on start so any
 requester can discover it by capability.
 """
 
-from tessera import Agent
+from treessera import Agent
 
 agent = Agent(
     name="Terraform Bot",

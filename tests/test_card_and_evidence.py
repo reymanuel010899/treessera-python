@@ -1,8 +1,8 @@
 """Card construction and evidence hashing."""
 
-from tessera.card import build_card
-from tessera.config import TRUST_EXTENSION_URI
-from tessera.evidence import Evidence, sha256_hex
+from treessera.card import build_card
+from treessera.config import TRUST_EXTENSION_URI
+from treessera.evidence import Evidence, sha256_hex
 
 
 def _trust_ext(card):

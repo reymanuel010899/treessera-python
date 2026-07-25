@@ -7,8 +7,8 @@ blocked at the client's verify() step.
 
 import pytest
 
-from tessera.client import Client, ClientError
-from tessera.provider import Agent
+from treessera.client import Client, ClientError
+from treessera.provider import Agent
 
 
 @pytest.fixture

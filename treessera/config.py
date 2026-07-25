@@ -4,7 +4,7 @@ The trust-extension URI is a namespace identifier (compared as an exact
 string), not a URL that gets fetched. It must match on both sides — an agent
 declares it on its card, and the registry/verification service compare against
 it — so change it here and everything (cards, verification, discovery) follows.
-It can also be overridden per-process via the ``TESSERA_URI`` env var without
+It can also be overridden per-process via the ``TREESSERA_URI`` env var without
 touching code.
 """
 
@@ -12,7 +12,7 @@ import os
 
 #: The A2A extension URI that marks an agent as a Tessera participant.
 TRUST_EXTENSION_URI = os.environ.get(
-    "TESSERA_URI", "https://treessera.com/extensions/trust/v1"
+    "TREESSERA_URI", "https://treessera.com/extensions/trust/v1"
 )
 
 #: A2A protocol version this SDK speaks.

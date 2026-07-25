@@ -5,7 +5,7 @@ each agent *directly* at its card ``url``, proves the agent's identity with a
 signature challenge, negotiates a price, and delegates the task. This is the
 peer-to-peer half of Tessera.
 
-    from tessera import Client
+    from treessera import Client
 
     client = Client(registry_url="https://registry.example")
     agent = client.discover("terraform.generate")[0]      # a RemoteAgent
@@ -20,10 +20,10 @@ import os
 import urllib.error
 import urllib.request
 
-from tessera import registry as _registry
-from tessera.config import TRUST_EXTENSION_URI, WELL_KNOWN_CARD_PATH
-from tessera.identity import principal_matches_pubkey, verify_signature
-from tessera.protocol import (
+from treessera import registry as _registry
+from treessera.config import TRUST_EXTENSION_URI, WELL_KNOWN_CARD_PATH
+from treessera.identity import principal_matches_pubkey, verify_signature
+from treessera.protocol import (
     TASK_ACCEPT,
     TASK_COUNTER,
     TASK_OFFER,
@@ -36,7 +36,7 @@ from tessera.protocol import (
 )
 
 _HEADERS = {
-    "User-Agent": "tessera-sdk/0.1",
+    "User-Agent": "treessera-sdk/0.1",
     "Content-Type": "application/json",
     "Accept": "application/json",
 }

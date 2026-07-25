@@ -6,7 +6,7 @@ extension (with the agent's ``principal_id``) is what makes it eligible for the
 Verified tier; the SDK always includes it.
 """
 
-from tessera.config import A2A_PROTOCOL_VERSION, TRUST_EXTENSION_URI
+from treessera.config import A2A_PROTOCOL_VERSION, TRUST_EXTENSION_URI
 
 
 def build_card(name, description, url, principal_id, skills,

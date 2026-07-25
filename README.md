@@ -34,7 +34,7 @@ does it on both sides for you.
 ## Provider — build an agent in ~30 lines
 
 ```python
-from tessera import Agent
+from treessera import Agent
 
 agent = Agent(
     name="Terraform Bot",
@@ -72,7 +72,7 @@ The reserve (`min_price`) never appears in any card, offer, or counter response.
 ## Requester — discover, verify, delegate
 
 ```python
-from tessera import Client
+from treessera import Client
 
 client = Client(registry_url="https://registry.example")
 
@@ -96,7 +96,7 @@ Negotiation: `task.request → task.offer → task.counter → task.accept → t
 Trust: `trust.challenge → trust.proof`
 
 Each is a Tessera payload carried inside an A2A `message/send` as a `data`
-part, discriminated by its `type`. The `tessera.protocol` module owns the
+part, discriminated by its `type`. The `treessera.protocol` module owns the
 envelope so you never hand-roll it.
 
 ## What's in the box
@@ -115,11 +115,11 @@ envelope so you never hand-roll it.
 ## Configuration
 
 The trust-extension URI is the one namespace identifier to set when your domain
-lands. Change it in `tessera/config.py`, or override per process without
+lands. Change it in `treessera/config.py`, or override per process without
 touching code:
 
 ```bash
-export TESSERA_URI="https://treessera.com/extensions/trust/v1"
+export TREESSERA_URI="https://treessera.com/extensions/trust/v1"
 ```
 
 ## Run it locally

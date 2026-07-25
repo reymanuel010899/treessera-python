@@ -6,7 +6,7 @@ published card declaring the trust extension, the full negotiation
 reserve price, the signature challenge that proves the identity, optional
 evidence on results, and self-registration into a registry.
 
-    from tessera import Agent
+    from treessera import Agent
 
     agent = Agent(
         name="Terraform Bot",
@@ -29,12 +29,12 @@ evidence on results, and self-registration into a registry.
 import threading
 import uuid
 
-from tessera import registry as _registry
-from tessera.card import build_card
-from tessera.evidence import Evidence
-from tessera.identity import Identity
-from tessera.negotiation import Pricing
-from tessera.protocol import (
+from treessera import registry as _registry
+from treessera.card import build_card
+from treessera.evidence import Evidence
+from treessera.identity import Identity
+from treessera.negotiation import Pricing
+from treessera.protocol import (
     ProtocolError,
     TASK_ACCEPT,
     TASK_COUNTER,
@@ -43,7 +43,7 @@ from tessera.protocol import (
     TRUST_CHALLENGE,
     TRUST_PROOF,
 )
-from tessera.server import AgentServer
+from treessera.server import AgentServer
 
 
 class Task(object):
