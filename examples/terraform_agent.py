@@ -1,8 +1,8 @@
-"""A complete, runnable AgentTrust provider in ~30 lines.
+"""A complete, runnable Tessera provider in ~30 lines.
 
 Run it::
 
-    pip install -e ..            # install the agenttrust SDK
+    pip install -e ..            # install the tessera SDK
     python terraform_agent.py    # serves on http://127.0.0.1:8100
 
 Then, from another process, discover/verify/delegate to it with a Client (see
@@ -14,7 +14,7 @@ If you pass a registry URL below, the agent self-registers on start so any
 requester can discover it by capability.
 """
 
-from agenttrust import Agent
+from tessera import Agent
 
 agent = Agent(
     name="Terraform Bot",

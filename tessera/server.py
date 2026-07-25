@@ -9,8 +9,8 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from agenttrust.config import WELL_KNOWN_CARD_PATH
-from agenttrust.protocol import (
+from tessera.config import WELL_KNOWN_CARD_PATH
+from tessera.protocol import (
     A2A_METHOD,
     ProtocolError,
     payload_of_request,

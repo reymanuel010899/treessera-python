@@ -15,7 +15,7 @@ import re
 import nacl.exceptions
 import nacl.signing
 
-from agenttrust.config import PRINCIPAL_PREFIX
+from tessera.config import PRINCIPAL_PREFIX
 
 _KEY_FILENAME = "principal.key"
 _SLUG_RE = re.compile(r"[^a-z0-9]+")

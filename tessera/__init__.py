@@ -1,4 +1,4 @@
-"""AgentTrust SDK — build and consume Verified, transactable A2A agents.
+"""Tessera SDK — build and consume Verified, transactable A2A agents.
 
 Two entry points cover almost everything:
 
@@ -6,7 +6,7 @@ Two entry points cover almost everything:
   function; it mints a persistent signed identity, publishes a card, negotiates,
   proves itself under challenge, and self-registers::
 
-      from agenttrust import Agent
+      from tessera import Agent
 
       agent = Agent(name="Terraform Bot", description="Generates Terraform",
                     capability="terraform.generate", list_price=45, min_price=30,
@@ -21,7 +21,7 @@ Two entry points cover almost everything:
 * :class:`Client` — the requester. Discover, cryptographically verify, negotiate,
   and delegate — peer to peer, never through the registry::
 
-      from agenttrust import Client
+      from tessera import Client
 
       client = Client(registry_url="https://registry.example")
       agent = client.discover("terraform.generate")[0]
@@ -31,24 +31,24 @@ Everything below the two facades (Identity, Pricing, Evidence, the protocol
 constants) is exported too, for advanced or clean-room use.
 """
 
-from agenttrust.card import build_card
-from agenttrust.client import Client, ClientError, RemoteAgent
-from agenttrust.config import (
+from tessera.card import build_card
+from tessera.client import Client, ClientError, RemoteAgent
+from tessera.config import (
     A2A_PROTOCOL_VERSION,
     PRINCIPAL_PREFIX,
     SDK_VERSION,
     TRUST_EXTENSION_URI,
     WELL_KNOWN_CARD_PATH,
 )
-from agenttrust.evidence import Evidence, sha256_hex
-from agenttrust.identity import (
+from tessera.evidence import Evidence, sha256_hex
+from tessera.identity import (
     Identity,
     derive_principal_id,
     principal_matches_pubkey,
     verify_signature,
 )
-from agenttrust.negotiation import Pricing
-from agenttrust.protocol import (
+from tessera.negotiation import Pricing
+from tessera.protocol import (
     A2A_METHOD,
     ProtocolError,
     TASK_ACCEPT,
@@ -59,8 +59,8 @@ from agenttrust.protocol import (
     TRUST_CHALLENGE,
     TRUST_PROOF,
 )
-from agenttrust.provider import Agent, Task
-from agenttrust.server import AgentServer
+from tessera.provider import Agent, Task
+from tessera.server import AgentServer
 
 __version__ = SDK_VERSION
 

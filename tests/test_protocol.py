@@ -1,6 +1,6 @@
 """The A2A/JSON-RPC envelope wrap/unwrap round-trips."""
 
-from agenttrust.protocol import (
+from tessera.protocol import (
     A2A_METHOD,
     ProtocolError,
     payload_of_request,

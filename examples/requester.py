@@ -7,7 +7,7 @@ to the agent directly by URL; with a registry, swap ``fetch_card`` for
     python requester.py
 """
 
-from agenttrust import Client
+from tessera import Client
 
 client = Client()   # add registry_url=... to use discovery instead of a direct URL
 

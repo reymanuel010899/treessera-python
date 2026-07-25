@@ -1,7 +1,7 @@
 """Pricing — the offer/counter logic and the private reserve."""
 
-from agenttrust.negotiation import Pricing
-from agenttrust.protocol import TASK_OFFER
+from tessera.negotiation import Pricing
+from tessera.protocol import TASK_OFFER
 
 
 def test_offer_reveals_only_list_price():

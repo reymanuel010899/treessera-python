@@ -2,8 +2,8 @@
 
 import pytest
 
-from agenttrust.identity import principal_matches_pubkey, verify_signature
-from agenttrust.protocol import (
+from tessera.identity import principal_matches_pubkey, verify_signature
+from tessera.protocol import (
     ProtocolError,
     TASK_ACCEPT,
     TASK_COUNTER,
@@ -13,7 +13,7 @@ from agenttrust.protocol import (
     TRUST_CHALLENGE,
     TRUST_PROOF,
 )
-from agenttrust.provider import Agent
+from tessera.provider import Agent
 
 
 def make_agent():

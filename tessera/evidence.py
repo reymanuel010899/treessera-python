@@ -2,7 +2,7 @@
 
 A result carries evidence (artifact hashes, self-checks) so an independent
 verification service can confirm it before it counts toward reputation. This is
-what makes AgentTrust reputation *provable* rather than self-reported.
+what makes Tessera reputation *provable* rather than self-reported.
 """
 
 import hashlib

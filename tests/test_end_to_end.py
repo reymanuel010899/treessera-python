@@ -7,8 +7,8 @@ blocked at the client's verify() step.
 
 import pytest
 
-from agenttrust.client import Client, ClientError
-from agenttrust.provider import Agent
+from tessera.client import Client, ClientError
+from tessera.provider import Agent
 
 
 @pytest.fixture

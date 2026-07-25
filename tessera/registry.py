@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 _HEADERS = {
-    "User-Agent": "agenttrust-sdk/0.1",
+    "User-Agent": "tessera-sdk/0.1",
     "Content-Type": "application/json",
     "Accept": "application/json",
 }

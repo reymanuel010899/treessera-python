@@ -6,7 +6,7 @@ extension (with the agent's ``principal_id``) is what makes it eligible for the
 Verified tier; the SDK always includes it.
 """
 
-from agenttrust.config import A2A_PROTOCOL_VERSION, TRUST_EXTENSION_URI
+from tessera.config import A2A_PROTOCOL_VERSION, TRUST_EXTENSION_URI
 
 
 def build_card(name, description, url, principal_id, skills,
@@ -32,7 +32,7 @@ def build_card(name, description, url, principal_id, skills,
             "extensions": [
                 {
                     "uri": TRUST_EXTENSION_URI,
-                    "description": "AgentTrust: signed identity, negotiated "
+                    "description": "Tessera: signed identity, negotiated "
                     "work, machine-checkable evidence, independent "
                     "verification, and provable per-capability reputation.",
                     "required": False,

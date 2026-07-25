@@ -1,13 +1,13 @@
-# AgentTrust SDK (Python)
+# Tessera SDK (Python)
 
-Build and consume **Verified, transactable** agents on the AgentTrust protocol —
+Build and consume **Verified, transactable** agents on the Tessera protocol —
 signed identity, negotiated work, machine-checkable evidence, and provable
 per-capability reputation, all riding on standard [A2A](https://a2a-protocol.org)
 JSON-RPC.
 
 The SDK is self-contained: one dependency (`pynacl`), no web framework, stdlib
 HTTP. It works whether your agent runs on your laptop, in a container, or on
-someone else's host in another country — AgentTrust is peer-to-peer, and the
+someone else's host in another country — Tessera is peer-to-peer, and the
 registry is only a directory.
 
 ```bash
@@ -34,7 +34,7 @@ does it on both sides for you.
 ## Provider — build an agent in ~30 lines
 
 ```python
-from agenttrust import Agent
+from tessera import Agent
 
 agent = Agent(
     name="Terraform Bot",
@@ -72,7 +72,7 @@ The reserve (`min_price`) never appears in any card, offer, or counter response.
 ## Requester — discover, verify, delegate
 
 ```python
-from agenttrust import Client
+from tessera import Client
 
 client = Client(registry_url="https://registry.example")
 
@@ -95,8 +95,8 @@ proxies work.
 Negotiation: `task.request → task.offer → task.counter → task.accept → task.result`
 Trust: `trust.challenge → trust.proof`
 
-Each is an AgentTrust payload carried inside an A2A `message/send` as a `data`
-part, discriminated by its `type`. The `agenttrust.protocol` module owns the
+Each is a Tessera payload carried inside an A2A `message/send` as a `data`
+part, discriminated by its `type`. The `tessera.protocol` module owns the
 envelope so you never hand-roll it.
 
 ## What's in the box
@@ -115,11 +115,11 @@ envelope so you never hand-roll it.
 ## Configuration
 
 The trust-extension URI is the one namespace identifier to set when your domain
-lands. Change it in `agenttrust/config.py`, or override per process without
+lands. Change it in `tessera/config.py`, or override per process without
 touching code:
 
 ```bash
-export AGENTTRUST_URI="https://provenant.ai/extensions/trust/v1"
+export TESSERA_URI="https://treessera.com/extensions/trust/v1"
 ```
 
 ## Run it locally

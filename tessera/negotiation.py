@@ -6,7 +6,7 @@ the countered price; below it, the agent holds its list price. This is the whole
 negotiation surface — single-round by design (RFC-0001/KTD6).
 """
 
-from agenttrust.protocol import TASK_OFFER
+from tessera.protocol import TASK_OFFER
 
 
 class Pricing(object):

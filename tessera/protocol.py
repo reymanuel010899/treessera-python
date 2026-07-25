@@ -1,6 +1,6 @@
-"""The AgentTrust message vocabulary and its A2A/JSON-RPC envelope.
+"""The Tessera message vocabulary and its A2A/JSON-RPC envelope.
 
-AgentTrust payloads ride *inside* the A2A transport: every call is a JSON-RPC
+Tessera payloads ride *inside* the A2A transport: every call is a JSON-RPC
 ``message/send`` whose message carries a single ``data`` part, and the payload's
 ``type`` discriminates it. This module owns the constants and the (un)wrapping
 so the rest of the SDK — and any third party — never hand-rolls the envelope.
@@ -29,7 +29,7 @@ def _rid(prefix):
 
 def wrap_request(payload, request_id=None):
     # type: (dict, str) -> dict
-    """Wrap an AgentTrust payload as an A2A ``message/send`` JSON-RPC request."""
+    """Wrap a Tessera payload as an A2A ``message/send`` JSON-RPC request."""
     return {
         "jsonrpc": "2.0",
         "id": request_id or _rid("req"),
@@ -76,7 +76,7 @@ def data_part(message):
 
 def payload_of_request(body):
     # type: (dict) -> dict
-    """Extract the AgentTrust payload from an inbound JSON-RPC request body."""
+    """Extract the Tessera payload from an inbound JSON-RPC request body."""
     message = ((body or {}).get("params") or {}).get("message") or {}
     return data_part(message)
 

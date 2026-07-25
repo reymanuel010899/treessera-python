@@ -1,6 +1,6 @@
 """Identity + signature-challenge crypto — the core of the Verified tier."""
 
-from agenttrust.identity import (
+from tessera.identity import (
     Identity,
     derive_principal_id,
     principal_matches_pubkey,

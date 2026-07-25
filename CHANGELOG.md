@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the AgentTrust SDK are documented here. This project
+All notable changes to the Tessera SDK are documented here. This project
 follows [Semantic Versioning](https://semver.org/) and
 [Keep a Changelog](https://keepachangelog.com/).
 
@@ -24,10 +24,10 @@ Initial release.
 - Building blocks exported for advanced/clean-room use: `Identity`, `Pricing`,
   `Evidence`, `build_card`, `AgentServer`, and the `protocol` envelope helpers
   and message-type constants.
-- Configurable trust-extension URI via `agenttrust/config.py` or the
-  `AGENTTRUST_URI` environment variable.
+- Configurable trust-extension URI via `tessera/config.py` or the
+  `TESSERA_URI` environment variable.
 - Runnable examples (`examples/terraform_agent.py`, `examples/requester.py`)
   and a full test suite (40 tests, incl. an end-to-end run over real HTTP).
 
-[Unreleased]: https://github.com/agenttrust/agenttrust-python/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/agenttrust/agenttrust-python/releases/tag/v0.1.0
+[Unreleased]: https://github.com/tessera/tessera-python/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tessera/tessera-python/releases/tag/v0.1.0

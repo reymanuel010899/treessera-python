@@ -1,4 +1,4 @@
-"""The Agent — build a Verified, transactable AgentTrust agent in a few lines.
+"""The Agent — build a Verified, transactable Tessera agent in a few lines.
 
 Wraps everything a real participant needs: a persistent ed25519 identity, a
 published card declaring the trust extension, the full negotiation
@@ -6,7 +6,7 @@ published card declaring the trust extension, the full negotiation
 reserve price, the signature challenge that proves the identity, optional
 evidence on results, and self-registration into a registry.
 
-    from agenttrust import Agent
+    from tessera import Agent
 
     agent = Agent(
         name="Terraform Bot",
@@ -29,12 +29,12 @@ evidence on results, and self-registration into a registry.
 import threading
 import uuid
 
-from agenttrust import registry as _registry
-from agenttrust.card import build_card
-from agenttrust.evidence import Evidence
-from agenttrust.identity import Identity
-from agenttrust.negotiation import Pricing
-from agenttrust.protocol import (
+from tessera import registry as _registry
+from tessera.card import build_card
+from tessera.evidence import Evidence
+from tessera.identity import Identity
+from tessera.negotiation import Pricing
+from tessera.protocol import (
     ProtocolError,
     TASK_ACCEPT,
     TASK_COUNTER,
@@ -43,7 +43,7 @@ from agenttrust.protocol import (
     TRUST_CHALLENGE,
     TRUST_PROOF,
 )
-from agenttrust.server import AgentServer
+from tessera.server import AgentServer
 
 
 class Task(object):

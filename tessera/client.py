@@ -3,9 +3,9 @@
 A requester never proxies through the registry: it looks up candidates, calls
 each agent *directly* at its card ``url``, proves the agent's identity with a
 signature challenge, negotiates a price, and delegates the task. This is the
-peer-to-peer half of AgentTrust.
+peer-to-peer half of Tessera.
 
-    from agenttrust import Client
+    from tessera import Client
 
     client = Client(registry_url="https://registry.example")
     agent = client.discover("terraform.generate")[0]      # a RemoteAgent
@@ -20,10 +20,10 @@ import os
 import urllib.error
 import urllib.request
 
-from agenttrust import registry as _registry
-from agenttrust.config import TRUST_EXTENSION_URI, WELL_KNOWN_CARD_PATH
-from agenttrust.identity import principal_matches_pubkey, verify_signature
-from agenttrust.protocol import (
+from tessera import registry as _registry
+from tessera.config import TRUST_EXTENSION_URI, WELL_KNOWN_CARD_PATH
+from tessera.identity import principal_matches_pubkey, verify_signature
+from tessera.protocol import (
     TASK_ACCEPT,
     TASK_COUNTER,
     TASK_OFFER,
@@ -36,7 +36,7 @@ from agenttrust.protocol import (
 )
 
 _HEADERS = {
-    "User-Agent": "agenttrust-sdk/0.1",
+    "User-Agent": "tessera-sdk/0.1",
     "Content-Type": "application/json",
     "Accept": "application/json",
 }
