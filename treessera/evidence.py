@@ -21,19 +21,19 @@ def sha256_hex(data):
 
 
 _ATTESTATION_FIELDS = {
-    "type",
     "attestation_id",
     "task_id",
     "user_principal_id",
     "agent_principal_id",
     "credential_id",
     "capability_id",
-    "payload_hash",
+    "approved_payload_hash",
     "provider_receipt",
     "idempotency_key",
     "executed_at",
     "outcome",
     "broker_key_id",
+    "material_hashes",
     "signature",
 }
 
@@ -49,15 +49,19 @@ def consume_execution_attestation(value):
         raise ValueError("execution attestation must be an object")
     if set(value) != _ATTESTATION_FIELDS:
         raise ValueError("execution attestation has an unsupported shape")
-    if value.get("type") != "execution_attestation":
-        raise ValueError("unsupported evidence type")
-    for field in _ATTESTATION_FIELDS - {"provider_receipt", "executed_at"}:
+    for field in _ATTESTATION_FIELDS - {
+        "provider_receipt",
+        "executed_at",
+        "material_hashes",
+    }:
         if not isinstance(value.get(field), str) or not value[field]:
             raise ValueError("%s is required" % field)
     if not isinstance(value.get("provider_receipt"), dict):
         raise ValueError("provider_receipt must be an object")
     if not isinstance(value.get("executed_at"), int):
         raise ValueError("executed_at must be an integer timestamp")
+    if not isinstance(value.get("material_hashes"), dict):
+        raise ValueError("material_hashes must be an object")
     return json.loads(json.dumps(value, sort_keys=True))
 
 
