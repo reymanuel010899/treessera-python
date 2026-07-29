@@ -20,6 +20,8 @@ import os
 import urllib.error
 import urllib.request
 
+import jsonschema
+
 from treessera import registry as _registry
 from treessera.config import TRUST_EXTENSION_URI, WELL_KNOWN_CARD_PATH
 from treessera.identity import principal_matches_pubkey, verify_signature
@@ -127,8 +129,9 @@ class Client(object):
 
     # -- negotiation + delegation ---------------------------------------------
 
-    def negotiate(self, agent, task_input, max_price=None, counter_price=None):
-        # type: (RemoteAgent, dict, float, float) -> dict
+    def negotiate(self, agent, task_input, max_price=None, counter_price=None,
+                  capability_id=None):
+        # type: (RemoteAgent, dict, float, float, str) -> dict
         """Run the negotiation and return an accepted offer dict
         (``{task_id, price, ...}``), or raise ClientError if no acceptable
         price is reached.
@@ -137,8 +140,27 @@ class Client(object):
         ``max_price`` and a ``counter_price`` is given, sends one
         ``task.counter``; a single counter round is the whole surface. The final
         price must be <= ``max_price`` (when set) or the deal is declined."""
+        capability_id = capability_id or self._single_capability(agent)
+        skill = self._skill(agent, capability_id)
+        if skill is None:
+            raise ClientError(
+                "capability %r is not declared by agent %r"
+                % (capability_id, agent.name)
+            )
+        schema = skill.get("inputSchema")
+        if isinstance(schema, dict):
+            try:
+                jsonschema.Draft7Validator(schema).validate(task_input)
+            except jsonschema.ValidationError as exc:
+                path = ".".join(str(item) for item in exc.absolute_path)
+                location = path or exc.validator or "input"
+                raise ClientError("invalid input at %s: %s" % (location, exc.message))
         offer = self._expect(
-            self._call(agent, {"type": TASK_REQUEST, "input": task_input}),
+            self._call(agent, {
+                "type": TASK_REQUEST,
+                "capability_id": capability_id,
+                "input": task_input,
+            }),
             TASK_OFFER, "task.offer",
         )
         if max_price is not None and offer.get("price", 0) > max_price:
@@ -157,6 +179,20 @@ class Client(object):
                 % (offer.get("price"), offer.get("currency", ""), max_price))
         return offer
 
+    @staticmethod
+    def _skill(agent, capability_id):
+        for skill in agent.card.get("skills") or []:
+            if skill.get("id") == capability_id:
+                return skill
+        return None
+
+    @staticmethod
+    def _single_capability(agent):
+        capabilities = agent.capabilities()
+        if len(capabilities) != 1:
+            raise ClientError("capability_id is required for this agent")
+        return capabilities[0]
+
     def accept(self, agent, offer):
         # type: (RemoteAgent, dict) -> dict
         """Accept an offer and collect the result payload (includes evidence)."""
@@ -165,8 +201,9 @@ class Client(object):
             TASK_RESULT, "task.result",
         )
 
-    def delegate(self, agent, task_input, max_price=None, counter_price=None, require_verified=True):
-        # type: (RemoteAgent, dict, float, float, bool) -> dict
+    def delegate(self, agent, task_input, max_price=None, counter_price=None,
+                 require_verified=True, capability_id=None):
+        # type: (RemoteAgent, dict, float, float, bool, str) -> dict
         """The whole happy path: (verify) -> negotiate -> accept. Returns the
         result payload. By default refuses to transact with an unverified agent
         — the Verified tier is what makes a result trustworthy."""
@@ -174,7 +211,9 @@ class Client(object):
             raise ClientError(
                 "agent %r is not Verified — refusing to transact "
                 "(pass require_verified=False to override)" % (agent.name,))
-        offer = self.negotiate(agent, task_input, max_price, counter_price)
+        offer = self.negotiate(
+            agent, task_input, max_price, counter_price, capability_id
+        )
         return self.accept(agent, offer)
 
     # -- transport ------------------------------------------------------------

@@ -15,6 +15,11 @@ TASK_OFFER = "task.offer"
 TASK_COUNTER = "task.counter"
 TASK_ACCEPT = "task.accept"
 TASK_RESULT = "task.result"
+TASK_NEEDS_INPUT = "task.needs_input"
+TASK_NEEDS_PERMISSION = "task.needs_permission"
+TASK_NEEDS_APPROVAL = "task.needs_approval"
+TASK_PROGRESS = "task.progress"
+TASK_CONTINUE = "task.continue"
 TRUST_CHALLENGE = "trust.challenge"
 TRUST_PROOF = "trust.proof"
 
@@ -95,3 +100,45 @@ class ProtocolError(Exception):
         super(ProtocolError, self).__init__(message)
         self.code = code
         self.message = message
+
+
+COLLABORATION_STATUSES = (
+    TASK_NEEDS_INPUT,
+    TASK_NEEDS_PERMISSION,
+    TASK_NEEDS_APPROVAL,
+    TASK_PROGRESS,
+)
+
+
+def validate_need(payload):
+    # type: (dict) -> dict
+    """Validate the stable collaboration envelope emitted by a provider."""
+    if not isinstance(payload, dict) or payload.get("type") not in COLLABORATION_STATUSES:
+        raise ProtocolError(-32602, "unsupported collaboration status")
+    for field in ("task_id", "conversation_id", "reason"):
+        if not isinstance(payload.get(field), str) or not payload[field]:
+            raise ProtocolError(-32602, "collaboration need requires %s" % field)
+    if payload["type"] == TASK_NEEDS_INPUT:
+        missing = payload.get("missing_fields")
+        if not isinstance(missing, list) or not missing or not all(
+            isinstance(item, str) and item for item in missing
+        ):
+            raise ProtocolError(-32602, "task.needs_input requires missing_fields")
+        schema = payload.get("input_schema")
+        if not isinstance(schema, dict):
+            raise ProtocolError(-32602, "task.needs_input requires input_schema")
+    elif payload["type"] == TASK_NEEDS_PERMISSION:
+        if not isinstance(payload.get("permission"), str) or not payload["permission"]:
+            raise ProtocolError(-32602, "task.needs_permission requires permission")
+    elif payload["type"] == TASK_NEEDS_APPROVAL:
+        if not isinstance(payload.get("proposal"), dict):
+            raise ProtocolError(-32602, "task.needs_approval requires proposal")
+    elif payload["type"] == TASK_PROGRESS:
+        progress = payload.get("progress")
+        if not isinstance(progress, (int, float)) or not 0 <= progress <= 1:
+            raise ProtocolError(-32602, "task.progress requires progress from 0 to 1")
+    if "options" in payload and not isinstance(payload["options"], list):
+        raise ProtocolError(-32602, "collaboration options must be a list")
+    if "blocking" in payload and not isinstance(payload["blocking"], bool):
+        raise ProtocolError(-32602, "collaboration blocking must be boolean")
+    return payload

@@ -7,6 +7,7 @@ Verified tier; the SDK always includes it.
 """
 
 from treessera.config import A2A_PROTOCOL_VERSION, TRUST_EXTENSION_URI
+from treessera.protocol import COLLABORATION_STATUSES
 
 
 def build_card(name, description, url, principal_id, skills,
@@ -29,6 +30,7 @@ def build_card(name, description, url, principal_id, skills,
         "capabilities": {
             "streaming": False,
             "pushNotifications": False,
+            "collaborationStatuses": list(COLLABORATION_STATUSES),
             "extensions": [
                 {
                     "uri": TRUST_EXTENSION_URI,
@@ -56,4 +58,7 @@ def _normalize_skill(skill):
         return {"id": skill, "name": skill}
     s = dict(skill)
     s.setdefault("name", s.get("id", ""))
+    for schema_name in ("inputSchema", "outputSchema"):
+        if schema_name in s and not isinstance(s[schema_name], dict):
+            raise ValueError("%s must be a JSON Schema object" % schema_name)
     return s

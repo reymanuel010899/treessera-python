@@ -35,13 +35,16 @@ from treessera.evidence import Evidence
 from treessera.identity import Identity
 from treessera.negotiation import Pricing
 from treessera.protocol import (
+    COLLABORATION_STATUSES,
     ProtocolError,
     TASK_ACCEPT,
+    TASK_CONTINUE,
     TASK_COUNTER,
     TASK_REQUEST,
     TASK_RESULT,
     TRUST_CHALLENGE,
     TRUST_PROOF,
+    validate_need,
 )
 from treessera.server import AgentServer
 
@@ -50,17 +53,57 @@ class Task(object):
     """Passed to your handler. ``input`` is the requester's task input; attach
     artifacts to have them hashed into the result's evidence."""
 
-    def __init__(self, task_id, capability_id, task_input):
-        # type: (str, str, dict) -> None
+    def __init__(self, task_id, capability_id, task_input,
+                 conversation_id=None):
+        # type: (str, str, dict, str) -> None
         self.task_id = task_id
         self.capability_id = capability_id
         self.input = task_input
+        self.conversation_id = conversation_id or task_id
         self.evidence = Evidence(capability_id, session_id=task_id)
 
     def add_artifact(self, filename, content):
         # type: (str, object) -> Task
         self.evidence.add_artifact(filename, content)
         return self
+
+    def needs_input(self, missing_fields, reason, input_schema,
+                    options=None, recommended_default=None, blocking=True):
+        # type: (list, str, dict, list, object, bool) -> dict
+        need = {
+            "type": "task.needs_input",
+            "task_id": self.task_id,
+            "conversation_id": self.conversation_id,
+            "missing_fields": missing_fields,
+            "reason": reason,
+            "input_schema": input_schema,
+            "blocking": blocking,
+        }
+        if options is not None:
+            need["options"] = options
+        if recommended_default is not None:
+            need["recommended_default"] = recommended_default
+        return validate_need(need)
+
+    def needs_permission(self, reason, permission, blocking=True):
+        return validate_need({
+            "type": "task.needs_permission",
+            "task_id": self.task_id,
+            "conversation_id": self.conversation_id,
+            "reason": reason,
+            "permission": permission,
+            "blocking": blocking,
+        })
+
+    def needs_approval(self, reason, proposal, blocking=True):
+        return validate_need({
+            "type": "task.needs_approval",
+            "task_id": self.task_id,
+            "conversation_id": self.conversation_id,
+            "reason": reason,
+            "proposal": proposal,
+            "blocking": blocking,
+        })
 
 
 class Agent(object):
@@ -81,8 +124,9 @@ class Agent(object):
         self.identity = Identity.load_or_create(keys_dir, name) if keys_dir else Identity.generate(name)
         # skills default to the single declared capability
         self._skills = skills or [{"id": capability, "name": capability}]
-        self._handler = None
-        self._pending = {}   # task_id -> input, kept between offer and accept
+        self._handlers = {}
+        self._pending = {}   # task_id -> capability/input/conversation/state
+        self._continuations = {}  # (task_id, continuation_id) -> response
         self._lock = threading.RLock()
         self._server = None
         self.url = None
@@ -94,11 +138,19 @@ class Agent(object):
 
     # -- registering the work function ---------------------------------------
 
-    def task(self, fn):
-        """Decorator: register the function that does the work. It receives a
-        :class:`Task` and returns the result (any JSON-serializable value)."""
-        self._handler = fn
-        return fn
+    def task(self, capability_or_fn=None):
+        """Register a handler, as ``@agent.task`` or ``@agent.task("cap.id")``."""
+        if callable(capability_or_fn):
+            fn = capability_or_fn
+            self._handlers[self.capability] = fn
+            return fn
+        capability_id = capability_or_fn or self.capability
+
+        def decorator(fn):
+            self._handlers[capability_id] = fn
+            return fn
+
+        return decorator
 
     # -- card ----------------------------------------------------------------
 
@@ -123,16 +175,33 @@ class Agent(object):
             return self._on_counter(payload)
         if ptype == TASK_ACCEPT:
             return self._on_accept(payload)
+        if ptype == TASK_CONTINUE:
+            return self._on_continue(payload)
         if ptype == TRUST_CHALLENGE:
             return self._on_challenge(payload)
         raise ProtocolError(-32602, "unsupported payload type: %r" % (ptype,))
 
     def _on_request(self, payload):
+        requested = payload.get("capability_id")
+        if requested is None:
+            if len(self._handlers) > 1:
+                raise ProtocolError(
+                    -32602, "capability_id is required for a multi-capability agent"
+                )
+            requested = next(iter(self._handlers), self.capability)
+        if requested not in self._handlers:
+            raise ProtocolError(-32602, "unregistered capability: %s" % requested)
         task_id = "task-" + uuid.uuid4().hex
+        conversation_id = payload.get("conversation_id") or task_id
         with self._lock:
-            self._pending[task_id] = payload.get("input")
+            self._pending[task_id] = {
+                "input": dict(payload.get("input") or {}),
+                "capability_id": requested,
+                "conversation_id": conversation_id,
+                "state": "offered",
+            }
         return self.pricing.offer(
-            task_id, self.capability,
+            task_id, requested,
             terms={"verification": "evidence submitted to an independent "
                    "verification service before completion"},
         )
@@ -140,28 +209,71 @@ class Agent(object):
     def _on_counter(self, payload):
         task_id = payload.get("task_id")
         with self._lock:
-            if task_id not in self._pending:
+            pending = self._pending.get(task_id)
+            if pending is None:
                 raise ProtocolError(-32602, "unknown task_id for counter")
-        return self.pricing.respond_to_counter(task_id, self.capability, payload.get("proposed_price"))
+        return self.pricing.respond_to_counter(
+            task_id, pending["capability_id"], payload.get("proposed_price")
+        )
 
     def _on_accept(self, payload):
-        if self._handler is None:
+        if not self._handlers:
             raise ProtocolError(-32603, "this agent has no task handler registered")
         task_id = payload.get("task_id")
         with self._lock:
-            if task_id not in self._pending:
+            pending = self._pending.get(task_id)
+            if pending is None or pending.get("state") not in ("offered", "waiting"):
                 raise ProtocolError(-32602, "unknown or already-completed task_id")
-            task_input = self._pending.pop(task_id)
-        task = Task(task_id, self.capability, task_input)
-        output = self._handler(task)
-        return {
+        return self._run_pending(task_id, pending)
+
+    def _run_pending(self, task_id, pending):
+        capability_id = pending["capability_id"]
+        task = Task(
+            task_id, capability_id, dict(pending["input"]),
+            pending["conversation_id"],
+        )
+        output = self._handlers[capability_id](task)
+        if isinstance(output, dict) and output.get("type") in COLLABORATION_STATUSES:
+            validate_need(output)
+            with self._lock:
+                pending["state"] = "waiting"
+            return output
+        result = {
             "type": TASK_RESULT,
             "task_id": task_id,
-            "capability": self.capability,
+            "conversation_id": pending["conversation_id"],
+            "capability": capability_id,
             "status": "completed",
             "output": output,
             "evidence": task.evidence.to_dict(),
         }
+        with self._lock:
+            self._pending.pop(task_id, None)
+        return result
+
+    def _on_continue(self, payload):
+        task_id = payload.get("task_id")
+        continuation_id = payload.get("continuation_id")
+        if not isinstance(continuation_id, str) or not continuation_id:
+            raise ProtocolError(-32602, "task.continue requires continuation_id")
+        key = (task_id, continuation_id)
+        with self._lock:
+            if key in self._continuations:
+                return self._continuations[key]
+            pending = self._pending.get(task_id)
+            if pending is None or pending.get("state") != "waiting":
+                raise ProtocolError(-32602, "unknown conversation or task")
+            if payload.get("conversation_id") != pending["conversation_id"]:
+                raise ProtocolError(-32602, "conversation does not match task")
+            continuation_input = payload.get("input")
+            if not isinstance(continuation_input, dict):
+                raise ProtocolError(-32602, "task.continue input must be an object")
+            pending["input"].update(continuation_input)
+            pending["state"] = "offered"
+        response = self._run_pending(task_id, pending)
+        with self._lock:
+            self._continuations[key] = response
+        return response
 
     def _on_challenge(self, payload):
         """Prove possession of the private key — this is what makes the Verified
@@ -198,7 +310,7 @@ class Agent(object):
         # type: (int, str, bool) -> AgentServer
         """Start serving: bind the port, publish the card, self-register, and
         answer negotiation + challenges. Blocks unless ``background=True``."""
-        if self._handler is None:
+        if not self._handlers:
             raise RuntimeError("register a task handler with @agent.task before run()")
         self._server = AgentServer(host, port, self.card, self.dispatch)
         self.url = self._server.url

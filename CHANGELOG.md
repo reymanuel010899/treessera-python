@@ -6,6 +6,11 @@ follows [Semantic Versioning](https://semver.org/) and
 
 ## [Unreleased]
 
+### Added
+- Multi-capability handler routing with per-skill JSON schemas.
+- Typed pause/resume collaboration envelopes with idempotent continuations.
+- Required client-side schema validation before negotiation.
+
 ## [0.1.1] - 2026-07-24
 
 ### Fixed
