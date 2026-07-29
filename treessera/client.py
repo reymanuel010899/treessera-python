@@ -29,6 +29,7 @@ from treessera.protocol import (
     TASK_ACCEPT,
     TASK_COUNTER,
     TASK_OFFER,
+    TASK_PROPOSAL,
     TASK_REQUEST,
     TASK_RESULT,
     TRUST_CHALLENGE,
@@ -193,13 +194,30 @@ class Client(object):
             raise ClientError("capability_id is required for this agent")
         return capabilities[0]
 
-    def accept(self, agent, offer):
+    def accept(self, agent, offer, dry_run=False):
         # type: (RemoteAgent, dict) -> dict
         """Accept an offer and collect the result payload (includes evidence)."""
         return self._expect(
-            self._call(agent, {"type": TASK_ACCEPT, "task_id": offer.get("task_id")}),
-            TASK_RESULT, "task.result",
+            self._call(agent, {
+                "type": TASK_ACCEPT,
+                "task_id": offer.get("task_id"),
+                "dry_run": bool(dry_run),
+            }),
+            TASK_PROPOSAL if dry_run else TASK_RESULT,
+            "task.proposal" if dry_run else "task.result",
         )
+
+    def preview(self, agent, task_input, capability_id=None, max_price=None,
+                counter_price=None):
+        """Negotiate then request a side-effect-free provider proposal."""
+        offer = self.negotiate(
+            agent,
+            task_input,
+            max_price=max_price,
+            counter_price=counter_price,
+            capability_id=capability_id,
+        )
+        return self.accept(agent, offer, dry_run=True)
 
     def delegate(self, agent, task_input, max_price=None, counter_price=None,
                  require_verified=True, capability_id=None):

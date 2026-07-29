@@ -40,6 +40,7 @@ from treessera.protocol import (
     TASK_ACCEPT,
     TASK_CONTINUE,
     TASK_COUNTER,
+    TASK_PROPOSAL,
     TASK_REQUEST,
     TASK_RESULT,
     TRUST_CHALLENGE,
@@ -125,6 +126,7 @@ class Agent(object):
         # skills default to the single declared capability
         self._skills = skills or [{"id": capability, "name": capability}]
         self._handlers = {}
+        self._preview_handlers = {}
         self._pending = {}   # task_id -> capability/input/conversation/state
         self._continuations = {}  # (task_id, continuation_id) -> response
         self._lock = threading.RLock()
@@ -148,6 +150,16 @@ class Agent(object):
 
         def decorator(fn):
             self._handlers[capability_id] = fn
+            return fn
+
+        return decorator
+
+    def preview(self, capability_id=None):
+        """Register a side-effect-free renderer for a capability preview."""
+        selected = capability_id or self.capability
+
+        def decorator(fn):
+            self._preview_handlers[selected] = fn
             return fn
 
         return decorator
@@ -224,6 +236,30 @@ class Agent(object):
             pending = self._pending.get(task_id)
             if pending is None or pending.get("state") not in ("offered", "waiting"):
                 raise ProtocolError(-32602, "unknown or already-completed task_id")
+        if payload.get("dry_run") is True:
+            capability_id = pending["capability_id"]
+            renderer = self._preview_handlers.get(capability_id)
+            if renderer is None:
+                raise ProtocolError(
+                    -32603, "capability has no side-effect-free preview renderer"
+                )
+            task = Task(
+                task_id,
+                capability_id,
+                dict(pending["input"]),
+                pending["conversation_id"],
+            )
+            effect = renderer(task)
+            if not isinstance(effect, dict):
+                raise ProtocolError(-32603, "preview renderer must return an object")
+            return {
+                "type": TASK_PROPOSAL,
+                "task_id": task_id,
+                "conversation_id": pending["conversation_id"],
+                "capability_id": capability_id,
+                "status": "previewed",
+                "effect": effect,
+            }
         return self._run_pending(task_id, pending)
 
     def _run_pending(self, task_id, pending):
