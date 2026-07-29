@@ -6,6 +6,7 @@ what makes Tessera reputation *provable* rather than self-reported.
 """
 
 import hashlib
+import json
 
 import uuid
 
@@ -17,6 +18,47 @@ def sha256_hex(data):
     elif not isinstance(data, (bytes, bytearray)):
         data = str(data).encode("utf-8")
     return hashlib.sha256(data).hexdigest()
+
+
+_ATTESTATION_FIELDS = {
+    "type",
+    "attestation_id",
+    "task_id",
+    "user_principal_id",
+    "agent_principal_id",
+    "credential_id",
+    "capability_id",
+    "payload_hash",
+    "provider_receipt",
+    "idempotency_key",
+    "executed_at",
+    "outcome",
+    "broker_key_id",
+    "signature",
+}
+
+
+def consume_execution_attestation(value):
+    """Validate and copy broker-authored evidence without re-authoring it.
+
+    Signature verification remains the verifier's responsibility because the
+    SDK intentionally has no broker signing keys. This consumer only accepts
+    the authoritative shape and returns a detached JSON value.
+    """
+    if not isinstance(value, dict):
+        raise ValueError("execution attestation must be an object")
+    if set(value) != _ATTESTATION_FIELDS:
+        raise ValueError("execution attestation has an unsupported shape")
+    if value.get("type") != "execution_attestation":
+        raise ValueError("unsupported evidence type")
+    for field in _ATTESTATION_FIELDS - {"provider_receipt", "executed_at"}:
+        if not isinstance(value.get(field), str) or not value[field]:
+            raise ValueError("%s is required" % field)
+    if not isinstance(value.get("provider_receipt"), dict):
+        raise ValueError("provider_receipt must be an object")
+    if not isinstance(value.get("executed_at"), int):
+        raise ValueError("executed_at must be an integer timestamp")
+    return json.loads(json.dumps(value, sort_keys=True))
 
 
 class Evidence(object):

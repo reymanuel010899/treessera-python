@@ -40,7 +40,11 @@ from treessera.config import (
     TRUST_EXTENSION_URI,
     WELL_KNOWN_CARD_PATH,
 )
-from treessera.evidence import Evidence, sha256_hex
+from treessera.evidence import (
+    Evidence,
+    consume_execution_attestation,
+    sha256_hex,
+)
 from treessera.identity import (
     Identity,
     derive_principal_id,
@@ -85,6 +89,7 @@ __all__ = [
     # building blocks
     "Pricing",
     "Evidence",
+    "consume_execution_attestation",
     "sha256_hex",
     "build_card",
     "AgentServer",
